@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI Resume Generator</title>
+
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#0f172a,#020617);
+  color:#fff;
+}
+
+.card{
+  width:95%;
+  max-width:900px;
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(20px);
+  border-radius:20px;
+  padding:32px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+
+h1{
+  margin:0 0 6px;
+  font-size:2.2rem;
+}
+
+.subtitle{
+  opacity:.7;
+  margin-bottom:24px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+input{
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  background:#0f172a;
+  color:#fff;
+  outline:none;
+  font-size:14px;
+}
+
+input:focus{
+  box-shadow:0 0 0 2px #6366f1;
+}
+
+.full{grid-column:1/-1}
+
+button{
+  margin-top:18px;
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  font-weight:600;
+  background:linear-gradient(90deg,#6366f1,#8b5cf6);
+  color:white;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 25px rgba(99,102,241,.4);
+}
+
+#resultBox{
+  margin-top:24px;
+  padding:20px;
+  background:#020617;
+  border-radius:14px;
+  max-height:420px;
+  overflow:auto;
+  white-space:pre-wrap;
+  line-height:1.5;
+  display:none;
+}
+
+.loader{
+  display:none;
+  margin-top:20px;
+  text-align:center;
+}
+
+.spinner{
+  width:34px;
+  height:34px;
+  border:4px solid rgba(255,255,255,.2);
+  border-top:4px solid #8b5cf6;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:auto;
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.copyBtn{
+  margin-top:10px;
+  padding:10px 14px;
+  border:none;
+  border-radius:8px;
+  background:#1e293b;
+  color:#fff;
+  cursor:pointer;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>AI Resume Generator 🚀</h1>
+<div class="subtitle">Create a job-ready resume & cover letter instantly</div>
+
+<form onsubmit="generate(event)">
+  <div class="grid">
+
+    <input id="name" placeholder="Full Name" required />
+    <input id="jobRole" placeholder="Target Job Role" required />
+
+    <input id="education" class="full" placeholder="Education" required />
+    <input id="skills" class="full" placeholder="Skills (comma separated)" required />
+    <input id="experience" class="full" placeholder="Experience" required />
+
+  </div>
+
+  <button type="submit">Generate Resume</button>
+</form>
+
+<div class="loader" id="loader">
+  <div class="spinner"></div>
+  <p>AI is crafting your resume...</p>
+</div>
+
+<div id="resultBox"></div>
+<button class="copyBtn" id="copyBtn" onclick="copyText()">Copy Result</button>
+
+</div>
+
+<script>
+async function generate(e){
+  e.preventDefault();
+
+  const data={
+    name:name.value,
+    education:education.value,
+    skills:skills.value,
+    experience:experience.value,
+    jobRole:jobRole.value
+  };
+
+  loader.style.display="block";
+  resultBox.style.display="none";
+  copyBtn.style.display="none";
+
+  const res=await fetch(
+    "https://codingwithankit.app.n8n.cloud/webhook/236b88a2-440c-4003-8f4b-98b8c539f3d3",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(data)
+    }
+  );
+
+  const text=await res.text();
+
+  loader.style.display="none";
+  resultBox.style.display="block";
+  copyBtn.style.display="inline-block";
+
+  typeText(text);
+}
+
+function typeText(text){
+  resultBox.textContent="";
+  let i=0;
+  const speed=12;
+
+  function type(){
+    if(i<text.length){
+      resultBox.textContent+=text.charAt(i);
+      i++;
+      setTimeout(type,speed);
+    }
+  }
+  type();
+}
+
+function copyText(){
+  navigator.clipboard.writeText(resultBox.textContent);
+  copyBtn.textContent="Copied!";
+  setTimeout(()=>copyBtn.textContent="Copy Result",1500);
+}
+</script>
+
+</body>
+</html>
